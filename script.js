@@ -1,0 +1,386 @@
+document.addEventListener('DOMContentLoaded', () => {
+
+    /* ==========================================================================
+       1. LOADING SCREEN
+       ========================================================================== */
+    const loadingScreen = document.getElementById('loadingScreen');
+    
+    // Simulate loading completion or hide once resources are fully loaded
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            loadingScreen.classList.add('fade-out');
+        }, 800); // Small delay to enjoy the animation
+    });
+
+    // Fallback: hide loader if window load event doesn't fire fast enough
+    setTimeout(() => {
+        if (!loadingScreen.classList.contains('fade-out')) {
+            loadingScreen.classList.add('fade-out');
+        }
+    }, 3000);
+
+
+    /* ==========================================================================
+       2. MOUSE TRACKING (FOR BACKGROUND PARTICLES)
+       ========================================================================== */
+    let mouseX = 0, mouseY = 0;
+    let isMouseActive = false;
+
+    window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        
+        if (!isMouseActive) {
+            isMouseActive = true;
+        }
+    });
+
+
+    /* ==========================================================================
+       3. INTERACTIVE CANVAS PARTICLES
+       ========================================================================== */
+    const canvas = document.getElementById('bgParticles');
+    const ctx = canvas.getContext('2d');
+    
+    let particlesArray = [];
+    const maxParticles = 60; // Keep optimal for 120 FPS
+    
+    // Resize handler
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    // Particle Class
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 1; // particle size
+            this.speedX = (Math.random() - 0.5) * 0.4;
+            this.speedY = (Math.random() - 0.5) * 0.4;
+            // Cycle colors slightly for premium neon design
+            const colors = ['#00f2fe', '#b927fc', '#ff007f', '#09f1b8'];
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+            this.alpha = Math.random() * 0.5 + 0.2;
+        }
+        
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            
+            // Boundary checks
+            if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            
+            // Mouse interaction (gravity attraction)
+            if (isMouseActive) {
+                let dx = mouseX - this.x;
+                let dy = mouseY - this.y;
+                let distance = Math.hypot(dx, dy);
+                if (distance < 150) {
+                    // Gentle force towards mouse
+                    this.x += dx * 0.005;
+                    this.y += dy * 0.005;
+                }
+            }
+        }
+        
+        draw() {
+            ctx.save();
+            ctx.globalAlpha = this.alpha;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            // Add a soft glow behind each particle
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = this.color;
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+    
+    // Initialize Particles
+    function initParticles() {
+        particlesArray = [];
+        for (let i = 0; i < maxParticles; i++) {
+            particlesArray.push(new Particle());
+        }
+    }
+    initParticles();
+    
+    // Draw Connections between close particles
+    function connectParticles() {
+        for (let a = 0; a < particlesArray.length; a++) {
+            for (let b = a; b < particlesArray.length; b++) {
+                let dx = particlesArray[a].x - particlesArray[b].x;
+                let dy = particlesArray[a].y - particlesArray[b].y;
+                let distance = Math.hypot(dx, dy);
+                
+                if (distance < 110) {
+                    ctx.save();
+                    // Connect opacity based on distance
+                    const alpha = (1 - (distance / 110)) * 0.12;
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                    ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+    }
+    
+    // Particle loop
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        particlesArray.forEach(particle => {
+            particle.update();
+            particle.draw();
+        });
+        
+        connectParticles();
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+
+    /* ==========================================================================
+       4. TYPING ANIMATION
+       ========================================================================== */
+    const typingTextEl = document.getElementById('typingText');
+    const words = ["Developer", "Software Engineer", "Java Developer", "Web Designer"];
+    let wordIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    let typeDelay = 120; // standard typing speed
+
+    function type() {
+        const currentWord = words[wordIndex];
+        
+        if (isDeleting) {
+            charIndex--;
+            typeDelay = 60; // faster deletion
+        } else {
+            charIndex++;
+            typeDelay = 120;
+        }
+
+        typingTextEl.textContent = currentWord.substring(0, charIndex);
+
+        // Word completed
+        if (!isDeleting && charIndex === currentWord.length) {
+            typeDelay = 2000; // Pause at end of word
+            isDeleting = true;
+        } else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            wordIndex = (wordIndex + 1) % words.length;
+            typeDelay = 400; // Pause before typing next word
+        }
+
+        setTimeout(type, typeDelay);
+    }
+    // Start typing cycle
+    type();
+
+
+    /* ==========================================================================
+       5. 3D TILT EFFECT & HOVER GLOWS
+       ========================================================================== */
+    const tiltElements = document.querySelectorAll('[data-tilt]');
+    
+    tiltElements.forEach(card => {
+        // Set dynamic color variables for skill-cards hover borders
+        const hoverColor = card.getAttribute('data-color');
+        if (hoverColor) {
+            card.style.setProperty('--hover-color', hoverColor);
+            // Convert HEX to RGB for box-shadows opacity controls
+            const hexToRgb = (hex) => {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : null;
+            };
+            card.style.setProperty('--hover-color-rgb', hexToRgb(hoverColor));
+        }
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Calculate relative offset percentage (-0.5 to 0.5)
+            const xPercent = (x / rect.width) - 0.5;
+            const yPercent = (y / rect.height) - 0.5;
+            
+            // Apply coordinates as CSS variables for radial gradients in CSS
+            card.style.setProperty('--x', `${x}px`);
+            card.style.setProperty('--y', `${y}px`);
+            
+            // 3D rotation angles
+            const maxTilt = 10; // degrees
+            const tiltX = -yPercent * maxTilt;
+            const tiltY = xPercent * maxTilt;
+            
+            card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.02, 1.02, 1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            // Smooth reset rotation
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+        });
+    });
+
+
+    /* ==========================================================================
+       6. BUTTON CLICK RIPPLE EFFECT
+       ========================================================================== */
+    const rippleButtons = document.querySelectorAll('.link-card');
+    
+    rippleButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            // Find coordinate offsets inside button
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            
+            this.appendChild(ripple);
+            
+            // Remove element after transition completes
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+    });
+
+
+    /* ==========================================================================
+       7. SCROLL REVEAL (INTERSECTION OBSERVER)
+       ========================================================================== */
+    const revealElements = document.querySelectorAll('.scroll-reveal');
+    
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('reveal-active');
+                observer.unobserve(entry.target); // Trigger once
+            }
+        });
+    }, {
+        threshold: 0.15,
+        rootMargin: '0px 0px -50px 0px' // Trigger slightly before screen entry
+    });
+    
+    revealElements.forEach(el => {
+        revealObserver.observe(el);
+    });
+
+    /* ==========================================================================
+       8. EMAIL MODAL HANDLERS
+       ========================================================================== */
+    const emailTrigger = document.getElementById('emailCardTrigger');
+    const emailModal = document.getElementById('emailModal');
+    const modalBg = document.getElementById('modalBg');
+    const modalLoader = document.getElementById('modalLoader');
+    const emailDisplayCard = document.getElementById('emailDisplayCard');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    const emailText = document.getElementById('emailText');
+    const copyToast = document.getElementById('copyToast');
+
+    // Open Modal Sequence
+    emailTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        // Reset states
+        modalLoader.classList.remove('hidden');
+        emailDisplayCard.classList.remove('card-active');
+        copyToast.classList.remove('toast-active');
+        
+        // Display modal
+        emailModal.classList.add('modal-active');
+        
+        // Run simulated "secure connection" loading screen sequence (e.g. 1.8 seconds)
+        setTimeout(() => {
+            modalLoader.classList.add('hidden');
+            emailDisplayCard.classList.add('card-active');
+        }, 1800);
+    });
+
+    // Close Modal Function
+    function closeModal() {
+        emailModal.classList.remove('modal-active');
+        // Wait for CSS transition to finish before hiding card display
+        setTimeout(() => {
+            emailDisplayCard.classList.remove('card-active');
+            modalLoader.classList.remove('hidden');
+            copyToast.classList.remove('toast-active');
+        }, 500);
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalBg.addEventListener('click', closeModal);
+
+    // Copy to Clipboard logic
+    copyEmailBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(emailText.textContent)
+            .then(() => {
+                copyToast.classList.add('toast-active');
+                
+                // Change copy icon briefly
+                const copyIcon = copyEmailBtn.querySelector('i');
+                copyIcon.className = 'fa-solid fa-check';
+                copyIcon.style.color = '#09f1b8';
+                
+                setTimeout(() => {
+                    copyToast.classList.remove('toast-active');
+                    copyIcon.className = 'fa-regular fa-copy';
+                    copyIcon.style.color = '';
+                }, 2000);
+            })
+            .catch(err => {
+                console.error('Could not copy text: ', err);
+            });
+    });
+
+    /* ==========================================================================
+       9. EXTERNAL SOCIAL LINKS REDIRECT LOADER
+       ========================================================================== */
+    const redirectCards = document.querySelectorAll('.links-grid a[target="_blank"]');
+    const loaderText = loadingScreen.querySelector('.loader-text');
+
+    redirectCards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.getAttribute('href');
+            const platform = this.querySelector('h3').textContent;
+
+            // Set loading text and display the main loader
+            loaderText.textContent = `REDIRECTING TO ${platform.toUpperCase()}...`;
+            loadingScreen.classList.remove('fade-out');
+
+            // Wait 1.6 seconds to show the loading animation, then open the link
+            setTimeout(() => {
+                window.open(url, '_blank');
+                
+                // Fade out the loader once the tab is opened
+                setTimeout(() => {
+                    loadingScreen.classList.add('fade-out');
+                    // Reset text to default after fading out completes
+                    setTimeout(() => {
+                        loaderText.textContent = 'Loading portfolio...';
+                    }, 800);
+                }, 500);
+            }, 1600);
+        });
+    });
+
+});
