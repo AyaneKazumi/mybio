@@ -1216,3 +1216,68 @@ body {
         transform: translateX(-50%) translateY(-2px);
     }
 }
+
+/* ==========================================================================
+   DEVICE-SPECIFIC RESPONSIVE CUSTOMIZATIONS
+   ========================================================================== */
+
+/* Mobile view adjustments (< 768px) */
+@media (max-width: 767px) {
+    .portfolio-container {
+        padding: 4.5rem 1.25rem 2.5rem;
+        gap: 2.5rem;
+    }
+    .avatar-wrapper {
+        width: 110px;
+        height: 110px;
+    }
+    .name-title {
+        font-size: 1.8rem;
+    }
+    .skills-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Tablet view adjustments (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .portfolio-container {
+        max-width: 720px;
+    }
+    .links-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+}
+
+/* Desktop view adjustments (>= 1024px) */
+@media (min-width: 1024px) {
+    .portfolio-container {
+        max-width: 1050px;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 4.5rem;
+        align-items: start;
+        padding: 6rem 2rem;
+    }
+    
+    .content-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 3.5rem;
+    }
+    
+    .header-section {
+        position: sticky;
+        top: 6rem;
+        align-items: center;
+        text-align: center;
+    }
+    
+    .links-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+}

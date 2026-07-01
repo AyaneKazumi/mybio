@@ -68,7 +68,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctx = canvas.getContext('2d');
     
     let particlesArray = [];
-    const maxParticles = 60; // Keep optimal for 120 FPS
+    
+    // Scale particles count dynamically based on device viewport sizes
+    let maxParticles = 65; // Desktop default
+    if (window.innerWidth < 768) {
+        maxParticles = 25; // Mobile (battery-friendly & smooth)
+    } else if (window.innerWidth < 1024) {
+        maxParticles = 45; // Tablet
+    }
     
     // Resize handler
     function resizeCanvas() {
@@ -218,6 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
        5. 3D TILT EFFECT & HOVER GLOWS
        ========================================================================== */
     const tiltElements = document.querySelectorAll('[data-tilt]');
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     
     tiltElements.forEach(card => {
         // Set dynamic color variables for skill-cards hover borders
@@ -232,31 +240,34 @@ document.addEventListener('DOMContentLoaded', () => {
             card.style.setProperty('--hover-color-rgb', hexToRgb(hoverColor));
         }
 
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            // Calculate relative offset percentage (-0.5 to 0.5)
-            const xPercent = (x / rect.width) - 0.5;
-            const yPercent = (y / rect.height) - 0.5;
-            
-            // Apply coordinates as CSS variables for radial gradients in CSS
-            card.style.setProperty('--x', `${x}px`);
-            card.style.setProperty('--y', `${y}px`);
-            
-            // 3D rotation angles
-            const maxTilt = 10; // degrees
-            const tiltX = -yPercent * maxTilt;
-            const tiltY = xPercent * maxTilt;
-            
-            card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.02, 1.02, 1.02)`;
-        });
+        // Only add 3D tilt interaction on desktop/mouse devices
+        if (!isTouchDevice && window.innerWidth >= 768) {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Calculate relative offset percentage (-0.5 to 0.5)
+                const xPercent = (x / rect.width) - 0.5;
+                const yPercent = (y / rect.height) - 0.5;
+                
+                // Apply coordinates as CSS variables for radial gradients in CSS
+                card.style.setProperty('--x', `${x}px`);
+                card.style.setProperty('--y', `${y}px`);
+                
+                // 3D rotation angles
+                const maxTilt = 10; // degrees
+                const tiltX = -yPercent * maxTilt;
+                const tiltY = xPercent * maxTilt;
+                
+                card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
 
-        card.addEventListener('mouseleave', () => {
-            // Smooth reset rotation
-            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
-        });
+            card.addEventListener('mouseleave', () => {
+                // Smooth reset rotation
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            });
+        }
     });
 
 
