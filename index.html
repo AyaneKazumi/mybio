@@ -66,8 +66,41 @@
     <div class="ambient-glow bg-glow-1"></div>
     <div class="ambient-glow bg-glow-2"></div>
 
-    <!-- Main Container -->
-    <main class="portfolio-container">
+    <!-- Liquid Glass Task Bar -->
+    <nav class="liquid-navbar glass-card" id="liquidNavbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon-neon"><i class="fa-solid fa-code"></i></span>
+                <span class="logo-text">Lê Khánh Ngọc</span>
+            </div>
+            
+            <div class="nav-controls">
+                <!-- Navigation Switch Tabs -->
+                <div class="nav-tabs-container">
+                    <button class="nav-tab-btn active" id="btnProfile" aria-label="Show Profile">
+                        <i class="fa-regular fa-user"></i> <span>Profile</span>
+                    </button>
+                    <button class="nav-tab-btn" id="btnGilotex" aria-label="Show GILOTEX Group">
+                        <i class="fa-solid fa-microchip"></i> <span>GILOTEX</span>
+                    </button>
+                    <span class="tab-slider" id="tabSlider"></span>
+                </div>
+                
+                <!-- Light/Dark Mode Switcher -->
+                <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Theme">
+                    <span class="theme-toggle-track">
+                        <span class="theme-toggle-slider">
+                            <i class="fa-regular fa-moon dark-icon"></i>
+                            <i class="fa-regular fa-sun light-icon"></i>
+                        </span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container (Profile) -->
+    <main class="portfolio-container" id="profileContainer">
         
         <!-- Header Section -->
         <header class="header-section fade-in">
@@ -236,6 +269,107 @@
             </footer>
         </div>
 
+    </main>
+
+    <!-- GILOTEX Container -->
+    <main class="portfolio-container gilotex-container hidden" id="gilotexContainer">
+        <!-- Header Section -->
+        <header class="header-section">
+            <div class="avatar-wrapper">
+                <div class="avatar-glow gilotex-brand-glow"></div>
+                <div class="gilotex-logo-circle">G</div>
+            </div>
+            <h1 class="name-title neon-text-orange">GILOTEX Group</h1>
+            
+            <div class="title-typing-wrapper">
+                <span class="prefix">Pioneering </span>
+                <span class="typing-text gilotex-orange-text">Multi-Model AI API</span>
+            </div>
+        </header>
+
+        <!-- Right Content Wrapper -->
+        <div class="content-wrapper">
+            <!-- GILOTEX Intro Card -->
+            <div class="promo-card glass-card neon-border-orange">
+                <div class="promo-glow"></div>
+                <div class="promo-icon"><i class="fa-solid fa-bolt"></i></div>
+                <div class="promo-body">
+                    <h3>1 API Key — 18+ Model AI</h3>
+                    <p>Giải pháp tối ưu tích hợp tất cả các mô hình AI tiên tiến nhất hiện nay vào một cổng API duy nhất. Dễ dàng sử dụng, tiết kiệm chi phí cho các phần mềm lập trình và hỗ trợ viết code tự động.</p>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <section class="features-section">
+                <h2 class="section-title"><i class="fa-solid fa-star"></i> Vì sao chọn GILOTEX?</h2>
+                <div class="features-grid">
+                    <div class="feature-card glass-card">
+                        <div class="feature-icon"><i class="fa-solid fa-layer-group"></i></div>
+                        <h4>Đa Mô Hình Cực Đỉnh</h4>
+                        <p>Kimi, Grok, GLM, Qwen, DeepSeek, MiniMax, Step... thay đổi linh hoạt trong tham số request.</p>
+                    </div>
+                    <div class="feature-card glass-card">
+                        <div class="feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                        <h4>Tốc Độ & Ổn Định</h4>
+                        <p>Phản hồi dưới 2 giây, uptime duy trì 99.9%, hỗ trợ streaming, vision và function calling.</p>
+                    </div>
+                    <div class="feature-card glass-card">
+                        <div class="feature-icon"><i class="fa-solid fa-code"></i></div>
+                        <h4>Dễ Dàng Tích Hợp</h4>
+                        <p>Tương thích 100% với OpenAI SDK, Cursor, Cline, Kilo Code, OpenClaw, Codex CLI.</p>
+                    </div>
+                    <div class="feature-card glass-card">
+                        <div class="feature-icon"><i class="fa-solid fa-ticket"></i></div>
+                        <h4>Gói Miễn Phí 0đ</h4>
+                        <p>Nhận ngay gói API trải nghiệm miễn phí khi kết nối và xác thực qua Telegram bot tự động.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GILOTEX Calls to Action -->
+            <section class="cta-section">
+                <h2 class="section-title"><i class="fa-solid fa-paper-plane"></i> Bắt đầu ngay</h2>
+                <div class="links-grid">
+                    <!-- Telegram Bot -->
+                    <a href="https://t.me/gilotexapi_bot" target="_blank" rel="noopener noreferrer" class="link-card neon-border-cyan glass-card" data-tilt>
+                        <div class="link-glow-bg telegram-glow"></div>
+                        <div class="link-icon"><i class="fa-brands fa-telegram"></i></div>
+                        <div class="link-info">
+                            <h3>Mở Bot Telegram</h3>
+                            <p>Nhận API key tự động miễn phí (@gilotexapi_bot)</p>
+                        </div>
+                        <div class="link-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
+                    </a>
+
+                    <!-- Zalo Admin -->
+                    <a href="https://zalo.me/0911601380" target="_blank" rel="noopener noreferrer" class="link-card neon-border-blue glass-card" data-tilt>
+                        <div class="link-glow-bg facebook-glow"></div>
+                        <div class="link-icon"><i class="fa-solid fa-message"></i></div>
+                        <div class="link-info">
+                            <h3>Liên Hệ Zalo</h3>
+                            <p>Tư vấn, mua bán trực tiếp từ Admin (0911601380)</p>
+                        </div>
+                        <div class="link-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
+                    </a>
+
+                    <!-- Official Website -->
+                    <a href="http://gilotex.pro.vn" target="_blank" rel="noopener noreferrer" class="link-card neon-border-orange glass-card" data-tilt>
+                        <div class="link-glow-bg gilotex-glow"></div>
+                        <div class="link-icon"><i class="fa-solid fa-globe"></i></div>
+                        <div class="link-info">
+                            <h3>Website Chính Thức</h3>
+                            <p>Bảng giá, tài liệu hướng dẫn và danh sách model (gilotex.pro.vn)</p>
+                        </div>
+                        <div class="link-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Footer Section -->
+            <footer class="footer-section">
+                <p class="footer-text">Designed with <span class="heart-pulse"><i class="fa-solid fa-heart"></i></span> by Ngocc</p>
+            </footer>
+        </div>
     </main>
 
     <!-- Email Slide Modal -->

@@ -390,7 +390,6 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ==========================================================================
        9. EXTERNAL SOCIAL LINKS REDIRECT LOADER
        ========================================================================== */
-    const redirectCards = document.querySelectorAll('.links-grid a[target="_blank"]');
     const redirectModal = document.getElementById('redirectModal');
     const redirectModalBg = document.getElementById('redirectModalBg');
     const redirectModalLoader = document.getElementById('redirectModalLoader');
@@ -415,43 +414,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
     redirectModalBg.addEventListener('click', closeRedirectModal);
 
-    redirectCards.forEach(card => {
-        card.addEventListener('click', function(e) {
-            e.preventDefault();
-            const url = this.getAttribute('href');
-            const platform = this.querySelector('h3').textContent;
+    // Event delegation for all target="_blank" links in links-grid
+    document.body.addEventListener('click', function(e) {
+        const card = e.target.closest('.links-grid a[target="_blank"]');
+        if (!card) return;
 
-            // Open redirect modal
-            redirectModal.classList.add('modal-active');
-            redirectModalLoader.classList.remove('hidden');
-            redirectLoaderStatus.textContent = "CONNECTING SECURE PROTOCOL...";
+        e.preventDefault();
+        const url = card.getAttribute('href');
+        const platform = card.querySelector('h3').textContent;
 
-            // Dynamically customize text color and shadow based on the platform signature color
-            if (platform.toLowerCase() === 'facebook') {
-                redirectLoaderStatus.style.color = 'var(--neon-blue)';
-                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-blue-rgb), 0.5)';
-            } else if (platform.toLowerCase() === 'telegram') {
-                redirectLoaderStatus.style.color = 'var(--neon-cyan)';
-                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-cyan-rgb), 0.5)';
-            } else if (platform.toLowerCase() === 'github') {
-                redirectLoaderStatus.style.color = 'var(--neon-purple)';
-                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-purple-rgb), 0.5)';
-            } else {
-                redirectLoaderStatus.style.color = 'var(--neon-pink)';
-                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-pink-rgb), 0.5)';
-            }
+        // Open redirect modal
+        redirectModal.classList.add('modal-active');
+        redirectModalLoader.classList.remove('hidden');
+        redirectLoaderStatus.textContent = "CONNECTING SECURE PROTOCOL...";
 
-            // Simulate loader animation matching the email connection (1.8 seconds), then redirect
-            redirectTimeout = setTimeout(() => {
-                window.open(url, '_blank');
-                
-                // Hide loader and close modal smoothly
-                redirectCloseTimeout = setTimeout(() => {
-                    redirectModalLoader.classList.add('hidden');
-                    redirectModal.classList.remove('modal-active');
-                }, 500);
-            }, 1800);
-        });
+        // Dynamically customize text color and shadow based on the platform signature color
+        const platformLower = platform.toLowerCase();
+        if (platformLower.includes('facebook')) {
+            redirectLoaderStatus.style.color = 'var(--neon-blue)';
+            redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-blue-rgb), 0.5)';
+        } else if (platformLower.includes('telegram') || platformLower.includes('bot')) {
+            redirectLoaderStatus.style.color = 'var(--neon-cyan)';
+            redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-cyan-rgb), 0.5)';
+        } else if (platformLower.includes('github')) {
+            redirectLoaderStatus.style.color = 'var(--neon-purple)';
+            redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-purple-rgb), 0.5)';
+        } else if (platformLower.includes('zalo')) {
+            redirectLoaderStatus.style.color = 'var(--neon-blue)';
+            redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-blue-rgb), 0.5)';
+        } else if (platformLower.includes('gilotex') || platformLower.includes('website') || platformLower.includes('chính thức')) {
+            redirectLoaderStatus.style.color = 'var(--neon-orange)';
+            redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-orange-rgb), 0.5)';
+        } else {
+            redirectLoaderStatus.style.color = 'var(--neon-pink)';
+            redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-pink-rgb), 0.5)';
+        }
+
+        // Simulate loader animation matching the email connection (1.8 seconds), then redirect
+        redirectTimeout = setTimeout(() => {
+            window.open(url, '_blank');
+            
+            // Hide loader and close modal smoothly
+            redirectCloseTimeout = setTimeout(() => {
+                redirectModalLoader.classList.add('hidden');
+                redirectModal.classList.remove('modal-active');
+            }, 500);
+        }, 1800);
     });
 
     /* ==========================================================================
@@ -477,5 +485,110 @@ document.addEventListener('DOMContentLoaded', () => {
             updateMusicUI(false);
         }
     });
+
+    /* ==========================================================================
+       11. LIGHT/DARK THEME TOGGLE WITH SMOOTH SLIDING
+       ========================================================================== */
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    
+    // Check localStorage preference on load
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+        document.body.classList.toggle('light-theme');
+        const isLight = document.body.classList.contains('light-theme');
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    });
+
+    /* ==========================================================================
+       12. TABS SWITCHER & SLIDING TAB INDICATOR
+       ========================================================================== */
+    const btnProfile = document.getElementById('btnProfile');
+    const btnGilotex = document.getElementById('btnGilotex');
+    const tabSlider = document.getElementById('tabSlider');
+    const profileContainer = document.getElementById('profileContainer');
+    const gilotexContainer = document.getElementById('gilotexContainer');
+
+    function moveTabSlider(activeBtn) {
+        if (!activeBtn || !tabSlider) return;
+        tabSlider.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+        tabSlider.style.width = `${activeBtn.offsetWidth}px`;
+    }
+
+    // Initialize tab slider position
+    setTimeout(() => {
+        moveTabSlider(btnProfile);
+    }, 200);
+
+    // Re-align on resize
+    window.addEventListener('resize', () => {
+        const activeBtn = document.querySelector('.nav-tab-btn.active');
+        moveTabSlider(activeBtn);
+    });
+
+    function switchView(target) {
+        if (target === 'gilotex') {
+            if (!gilotexContainer.classList.contains('hidden')) return;
+            
+            btnProfile.classList.remove('active');
+            btnGilotex.classList.add('active');
+            moveTabSlider(btnGilotex);
+            
+            profileContainer.classList.add('fade-out-view');
+            
+            setTimeout(() => {
+                profileContainer.classList.add('hidden');
+                profileContainer.classList.remove('fade-out-view');
+                
+                gilotexContainer.classList.remove('hidden');
+                gilotexContainer.classList.add('fade-out-view');
+                
+                // Force layout recalculation
+                gilotexContainer.offsetHeight;
+                
+                gilotexContainer.classList.remove('fade-out-view');
+                gilotexContainer.classList.add('fade-in-view');
+                
+                // Trigger scroll reveals on the newly visible page
+                revealObserver.disconnect();
+                const newRevealElements = gilotexContainer.querySelectorAll('.scroll-reveal');
+                newRevealElements.forEach(el => revealObserver.observe(el));
+            }, 300);
+        } else {
+            if (!profileContainer.classList.contains('hidden')) return;
+            
+            btnGilotex.classList.remove('active');
+            btnProfile.classList.add('active');
+            moveTabSlider(btnProfile);
+            
+            gilotexContainer.classList.add('fade-out-view');
+            
+            setTimeout(() => {
+                gilotexContainer.classList.add('hidden');
+                gilotexContainer.classList.remove('fade-out-view');
+                gilotexContainer.classList.remove('fade-in-view');
+                
+                profileContainer.classList.remove('hidden');
+                profileContainer.classList.add('fade-out-view');
+                
+                // Force layout recalculation
+                profileContainer.offsetHeight;
+                
+                profileContainer.classList.remove('fade-out-view');
+                profileContainer.classList.add('fade-in-view');
+                
+                // Trigger scroll reveals
+                revealObserver.disconnect();
+                const newRevealElements = profileContainer.querySelectorAll('.scroll-reveal');
+                newRevealElements.forEach(el => revealObserver.observe(el));
+            }, 300);
+        }
+    }
+
+    btnProfile.addEventListener('click', () => switchView('profile'));
+    btnGilotex.addEventListener('click', () => switchView('gilotex'));
 
 });
