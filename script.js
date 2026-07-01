@@ -1,23 +1,52 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     /* ==========================================================================
-       1. LOADING SCREEN
+       1. LOADING SCREEN & AUTOPLAY INTEGRATION
        ========================================================================== */
     const loadingScreen = document.getElementById('loadingScreen');
-    
-    // Simulate loading completion or hide once resources are fully loaded
+    const loaderTextEl = loadingScreen.querySelector('.loader-text');
+    const enterBtn = document.getElementById('enterBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicCtrlBtn = document.getElementById('musicCtrlBtn');
+    const musicVisualizer = document.getElementById('musicVisualizer');
+
+    // Show Enter Button once loaded
     window.addEventListener('load', () => {
         setTimeout(() => {
-            loadingScreen.classList.add('fade-out');
-        }, 800); // Small delay to enjoy the animation
+            loaderTextEl.textContent = "SYSTEMS ONLINE";
+            loaderTextEl.style.color = "var(--neon-cyan)";
+            loaderTextEl.style.textShadow = "0 0 10px rgba(9, 241, 184, 0.5)";
+            
+            // Hide loading ring animation and display enter button
+            const glowRing = loadingScreen.querySelector('.glow-ring');
+            if (glowRing) glowRing.style.animationPlayState = 'paused';
+            
+            enterBtn.classList.add('active');
+        }, 1200);
     });
 
-    // Fallback: hide loader if window load event doesn't fire fast enough
+    // Fallback for load trigger
     setTimeout(() => {
-        if (!loadingScreen.classList.contains('fade-out')) {
-            loadingScreen.classList.add('fade-out');
+        if (!enterBtn.classList.contains('active')) {
+            loaderTextEl.textContent = "SYSTEMS ONLINE";
+            enterBtn.classList.add('active');
         }
-    }, 3000);
+    }, 3500);
+
+    // Enter Button Trigger - plays audio and hides screen
+    enterBtn.addEventListener('click', () => {
+        // Try playing background music
+        bgMusic.play()
+            .then(() => {
+                updateMusicUI(true);
+            })
+            .catch(err => {
+                console.log("Audio play failed on click: ", err);
+                updateMusicUI(false);
+            });
+            
+        loadingScreen.classList.add('fade-out');
+    });
 
 
     /* ==========================================================================
@@ -386,42 +415,6 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ==========================================================================
        10. MUSIC PLAYER CONTROLLER
        ========================================================================== */
-    const bgMusic = document.getElementById('bgMusic');
-    const musicCtrlBtn = document.getElementById('musicCtrlBtn');
-    const musicVisualizer = document.getElementById('musicVisualizer');
-
-    // Autoplay attempt
-    function attemptAutoplay() {
-        bgMusic.play()
-            .then(() => {
-                updateMusicUI(true);
-            })
-            .catch(err => {
-                console.log("Autoplay blocked. Waiting for user interaction.");
-                updateMusicUI(false);
-                
-                // Play on first interaction anywhere on page
-                const startPlay = () => {
-                    bgMusic.play().then(() => {
-                        updateMusicUI(true);
-                        removeListeners();
-                    }).catch(error => {
-                        console.log("Failed to play: ", error);
-                    });
-                };
-                
-                const removeListeners = () => {
-                    document.removeEventListener('click', startPlay);
-                    document.removeEventListener('keydown', startPlay);
-                    document.removeEventListener('touchstart', startPlay);
-                };
-                
-                document.addEventListener('click', startPlay);
-                document.addEventListener('keydown', startPlay);
-                document.addEventListener('touchstart', startPlay);
-            });
-    }
-
     function updateMusicUI(isPlaying) {
         const icon = musicCtrlBtn.querySelector('i');
         if (isPlaying) {
@@ -442,8 +435,5 @@ document.addEventListener('DOMContentLoaded', () => {
             updateMusicUI(false);
         }
     });
-
-    // Run autoplay attempt
-    attemptAutoplay();
 
 });
