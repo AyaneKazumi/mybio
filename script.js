@@ -383,4 +383,67 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    /* ==========================================================================
+       10. MUSIC PLAYER CONTROLLER
+       ========================================================================== */
+    const bgMusic = document.getElementById('bgMusic');
+    const musicCtrlBtn = document.getElementById('musicCtrlBtn');
+    const musicVisualizer = document.getElementById('musicVisualizer');
+
+    // Autoplay attempt
+    function attemptAutoplay() {
+        bgMusic.play()
+            .then(() => {
+                updateMusicUI(true);
+            })
+            .catch(err => {
+                console.log("Autoplay blocked. Waiting for user interaction.");
+                updateMusicUI(false);
+                
+                // Play on first interaction anywhere on page
+                const startPlay = () => {
+                    bgMusic.play().then(() => {
+                        updateMusicUI(true);
+                        removeListeners();
+                    }).catch(error => {
+                        console.log("Failed to play: ", error);
+                    });
+                };
+                
+                const removeListeners = () => {
+                    document.removeEventListener('click', startPlay);
+                    document.removeEventListener('keydown', startPlay);
+                    document.removeEventListener('touchstart', startPlay);
+                };
+                
+                document.addEventListener('click', startPlay);
+                document.addEventListener('keydown', startPlay);
+                document.addEventListener('touchstart', startPlay);
+            });
+    }
+
+    function updateMusicUI(isPlaying) {
+        const icon = musicCtrlBtn.querySelector('i');
+        if (isPlaying) {
+            icon.className = 'fa-solid fa-pause';
+            musicVisualizer.classList.add('playing');
+        } else {
+            icon.className = 'fa-solid fa-play';
+            musicVisualizer.classList.remove('playing');
+        }
+    }
+
+    musicCtrlBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (bgMusic.paused) {
+            bgMusic.play().then(() => updateMusicUI(true));
+        } else {
+            bgMusic.pause();
+            updateMusicUI(false);
+        }
+    });
+
+    // Run autoplay attempt
+    attemptAutoplay();
+
 });
