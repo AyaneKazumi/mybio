@@ -1128,7 +1128,7 @@ body {
    ========================================================================== */
 .music-player {
     position: fixed;
-    top: 1.5rem;
+    bottom: 1.5rem;
     left: 1.5rem;
     z-index: 9999;
     padding: 0.6rem 1rem;

@@ -12,13 +12,40 @@ document.addEventListener('DOMContentLoaded', () => {
     function enterPortfolio() {
         if (loadingScreen.classList.contains('fade-out')) return;
 
-        // Try playing background music (might be blocked by browser autoplay policy)
+        // Setup interaction listeners to bypass autoplay restriction on first user click/tap/keypress
+        const startAutoplayOnInteraction = () => {
+            if (bgMusic.paused) {
+                bgMusic.play()
+                    .then(() => {
+                        updateMusicUI(true);
+                        removeInteractionListeners();
+                    })
+                    .catch(err => {
+                        console.log("Audio play failed on interaction:", err);
+                    });
+            } else {
+                removeInteractionListeners();
+            }
+        };
+
+        function removeInteractionListeners() {
+            document.removeEventListener('click', startAutoplayOnInteraction);
+            document.removeEventListener('touchstart', startAutoplayOnInteraction);
+            document.removeEventListener('keydown', startAutoplayOnInteraction);
+        }
+
+        document.addEventListener('click', startAutoplayOnInteraction);
+        document.addEventListener('touchstart', startAutoplayOnInteraction);
+        document.addEventListener('keydown', startAutoplayOnInteraction);
+
+        // Try playing background music immediately (in case browser allows autoplay)
         bgMusic.play()
             .then(() => {
                 updateMusicUI(true);
+                removeInteractionListeners();
             })
             .catch(err => {
-                console.log("Autoplay music prevented by browser:", err);
+                console.log("Autoplay music prevented by browser, waiting for user interaction:", err);
                 updateMusicUI(false);
             });
             
