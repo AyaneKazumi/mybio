@@ -5,48 +5,44 @@ document.addEventListener('DOMContentLoaded', () => {
        ========================================================================== */
     const loadingScreen = document.getElementById('loadingScreen');
     const loaderTextEl = loadingScreen.querySelector('.loader-text');
-    const enterBtn = document.getElementById('enterBtn');
     const bgMusic = document.getElementById('bgMusic');
     const musicCtrlBtn = document.getElementById('musicCtrlBtn');
     const musicVisualizer = document.getElementById('musicVisualizer');
 
-    // Show Enter Button once loaded
+    function enterPortfolio() {
+        if (loadingScreen.classList.contains('fade-out')) return;
+
+        // Try playing background music (might be blocked by browser autoplay policy)
+        bgMusic.play()
+            .then(() => {
+                updateMusicUI(true);
+            })
+            .catch(err => {
+                console.log("Autoplay music prevented by browser:", err);
+                updateMusicUI(false);
+            });
+            
+        loadingScreen.classList.add('fade-out');
+    }
+
+    // Auto-enter portfolio after window loading completes
     window.addEventListener('load', () => {
         setTimeout(() => {
             loaderTextEl.textContent = "SYSTEMS ONLINE";
             loaderTextEl.style.color = "var(--neon-cyan)";
             loaderTextEl.style.textShadow = "0 0 10px rgba(9, 241, 184, 0.5)";
             
-            // Hide loading ring animation and display enter button
-            const glowRing = loadingScreen.querySelector('.glow-ring');
-            if (glowRing) glowRing.style.animationPlayState = 'paused';
-            
-            enterBtn.classList.add('active');
+            // Auto enter 1 second after systems are online (approx 2.2 seconds total loading)
+            setTimeout(() => {
+                enterPortfolio();
+            }, 1000);
         }, 1200);
     });
 
-    // Fallback for load trigger
-    setTimeout(() => {
-        if (!enterBtn.classList.contains('active')) {
-            loaderTextEl.textContent = "SYSTEMS ONLINE";
-            enterBtn.classList.add('active');
-        }
-    }, 3500);
-
-    // Enter Button Trigger - plays audio and hides screen
-    enterBtn.addEventListener('click', () => {
-        // Try playing background music
-        bgMusic.play()
-            .then(() => {
-                updateMusicUI(true);
-            })
-            .catch(err => {
-                console.log("Audio play failed on click: ", err);
-                updateMusicUI(false);
-            });
-            
-        loadingScreen.classList.add('fade-out');
-    });
+    // Fallback timer to force entry after 4 seconds in case load event is delayed
+    const fallbackTimeout = setTimeout(() => {
+        enterPortfolio();
+    }, 4000);
 
 
     /* ==========================================================================
@@ -384,7 +380,29 @@ document.addEventListener('DOMContentLoaded', () => {
        9. EXTERNAL SOCIAL LINKS REDIRECT LOADER
        ========================================================================== */
     const redirectCards = document.querySelectorAll('.links-grid a[target="_blank"]');
-    const loaderText = loadingScreen.querySelector('.loader-text');
+    const redirectModal = document.getElementById('redirectModal');
+    const redirectModalBg = document.getElementById('redirectModalBg');
+    const redirectModalLoader = document.getElementById('redirectModalLoader');
+    const redirectLoaderStatus = document.getElementById('redirectLoaderStatus');
+    let redirectTimeout = null;
+    let redirectCloseTimeout = null;
+
+    function closeRedirectModal() {
+        if (redirectTimeout) {
+            clearTimeout(redirectTimeout);
+            redirectTimeout = null;
+        }
+        if (redirectCloseTimeout) {
+            clearTimeout(redirectCloseTimeout);
+            redirectCloseTimeout = null;
+        }
+        redirectModal.classList.remove('modal-active');
+        setTimeout(() => {
+            redirectModalLoader.classList.remove('hidden');
+        }, 500);
+    }
+
+    redirectModalBg.addEventListener('click', closeRedirectModal);
 
     redirectCards.forEach(card => {
         card.addEventListener('click', function(e) {
@@ -392,23 +410,36 @@ document.addEventListener('DOMContentLoaded', () => {
             const url = this.getAttribute('href');
             const platform = this.querySelector('h3').textContent;
 
-            // Set loading text and display the main loader
-            loaderText.textContent = `REDIRECTING TO ${platform.toUpperCase()}...`;
-            loadingScreen.classList.remove('fade-out');
+            // Open redirect modal
+            redirectModal.classList.add('modal-active');
+            redirectModalLoader.classList.remove('hidden');
+            redirectLoaderStatus.textContent = "CONNECTING SECURE PROTOCOL...";
 
-            // Wait 1.6 seconds to show the loading animation, then open the link
-            setTimeout(() => {
+            // Dynamically customize text color and shadow based on the platform signature color
+            if (platform.toLowerCase() === 'facebook') {
+                redirectLoaderStatus.style.color = 'var(--neon-blue)';
+                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-blue-rgb), 0.5)';
+            } else if (platform.toLowerCase() === 'telegram') {
+                redirectLoaderStatus.style.color = 'var(--neon-cyan)';
+                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-cyan-rgb), 0.5)';
+            } else if (platform.toLowerCase() === 'github') {
+                redirectLoaderStatus.style.color = 'var(--neon-purple)';
+                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-purple-rgb), 0.5)';
+            } else {
+                redirectLoaderStatus.style.color = 'var(--neon-pink)';
+                redirectLoaderStatus.style.textShadow = '0 0 10px rgba(var(--neon-pink-rgb), 0.5)';
+            }
+
+            // Simulate loader animation matching the email connection (1.8 seconds), then redirect
+            redirectTimeout = setTimeout(() => {
                 window.open(url, '_blank');
                 
-                // Fade out the loader once the tab is opened
-                setTimeout(() => {
-                    loadingScreen.classList.add('fade-out');
-                    // Reset text to default after fading out completes
-                    setTimeout(() => {
-                        loaderText.textContent = 'Loading portfolio...';
-                    }, 800);
+                // Hide loader and close modal smoothly
+                redirectCloseTimeout = setTimeout(() => {
+                    redirectModalLoader.classList.add('hidden');
+                    redirectModal.classList.remove('modal-active');
                 }, 500);
-            }, 1600);
+            }, 1800);
         });
     });
 
